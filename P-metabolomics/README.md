@@ -1,33 +1,57 @@
-# Metabolic Profiling Normalization and Visualization Pipeline
+# Metabolomics Normalization and Heatmap Pipeline
 
-## Description:
+A proof-of-concept pipeline in Python for cleaning, filtering, normalizing and visualizing a
+targeted metabolomics (LC-MS) abundance matrix as a heatmap.
 
-This project consists of a **Proof of Concept (PoC)** pipeline developed in Python for the processing, cleaning, normalization, and visualization of targeted metabolomics data (LC-MS).
+> **The abundance values in this notebook are simulated.** Metabolite identities are read from the
+> public study MTBLS13498 (MetaboLights); the abundance matrix for the control and treated groups
+> is generated with a fixed random seed. The figure therefore demonstrates the code and the
+> visualization, **not a biological result**. The pipeline is written to take a real abundance
+> matrix in the same shape.
 
-The tool is designed to ingest abundance matrices, filter the most representative metabolites, calculate relative row-wise abundance, and generate *Heatmaps* ready for biological interpretation.
+## What it does
 
-*Transparency Note: To demonstrate the code architecture and graphical generation, this script extracts the real annotation dictionary (metabolite identification) from the public study **MTBLS13498** (MetaboLights) and injects a simulated abundance matrix for experimental groups (Control vs. Treatment). The pipeline is structured and ready to process real abundance matrices as soon as they are provided by the spectrometer.*
+1. **Reads the metabolite annotation table** (MAF format) and fills missing metabolite names from
+   the database identifier column, so every row has a usable label.
+2. **Builds the abundance matrix** for six samples (3 control, 3 treated). This is the step that is
+   simulated here and that a real experiment would replace.
+3. **Filters** to the 25 metabolites with the highest mean abundance, which is what makes a heatmap
+   readable instead of a wall of rows.
+4. **Normalizes each metabolite to its own maximum,** so every row runs from 0 to 1. This is what
+   lets samples be compared across metabolites whose absolute abundances differ by orders of
+   magnitude; it also means the colour shows relative, not absolute, abundance.
+5. **Plots a heatmap** (viridis, labelled axes) and exports it at 300 dpi.
 
-## Tech Stack:
+## Why these choices
 
-* **Language:** Python 3
-* **Data Manipulation:** `pandas`, `numpy`
-* **Visualization:** `seaborn`, `matplotlib`
-* **Environment:** Jupyter Notebook
+- **Row-wise normalization** rather than column-wise: the comparison of interest is between samples
+  within a metabolite, so each row is scaled on its own.
+- **Viridis** rather than a rainbow palette: it is perceptually uniform and readable in greyscale
+  and with colour vision deficiency.
+- **Top-25 by mean abundance** as an explicit, stated cut rather than a visual one, so the filter
+  is reproducible.
 
-## Script Features:
+## Files
 
-1. **Data Cleaning:** Null value imputation and index structuring using metabolic database identifiers.
-2. **Filtering:** Automated selection of the Top 25 metabolites by mean abundance.
-3. **Normalization:** Calculation of relative abundance iterating over the maximum value of each metabolite to enable visual cross-sample comparison.
-4. **Visualization:** Generation of high-contrast heatmaps, exportable in high resolution (300 dpi).
+| File | Contents |
+|---|---|
+| `Perfilado.ipynb` | The pipeline, executed |
+| `m_MTBLS13498_..._maf.tsv` | Metabolite annotation table from MTBLS13498 |
 
-## How to Run Locally:
+## Tools
 
-1. Clone this repository.
-2. Ensure the required libraries are installed (`pip install pandas numpy seaborn matplotlib`).
-3. Execute the `.ipynb` file in your Jupyter environment or upload it to Google Colab.
+Python 3, pandas, numpy, seaborn, matplotlib, Jupyter.
 
-* **Study:** [MTBLS13498: Metabolic profiling reveals CAD as a central metabolic signaling node](https://www.ebi.ac.uk/metabolights/editor/MTBLS13498/files)
-* **Lead Authors:** Pinghui Feng, Chao Qin.
+## Running it
 
+```bash
+pip install pandas numpy seaborn matplotlib
+```
+
+Open the notebook in Jupyter or upload it to Google Colab, with the `.tsv` file in the same folder.
+
+## Source
+
+Annotation data: [MTBLS13498, "Metabolic profiling reveals CAD as a central metabolic signaling
+node"](https://www.ebi.ac.uk/metabolights/editor/MTBLS13498/files) (MetaboLights).
+Lead authors: Pinghui Feng, Chao Qin.
