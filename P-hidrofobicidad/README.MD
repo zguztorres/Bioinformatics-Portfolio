@@ -37,4 +37,23 @@ would need to be checked against a structure or a dedicated predictor.
 
 - Hydropathy values come from the Kyte-Doolittle scale, held as a named vector so another scale
   can be passed in instead.
-- Non-standard residues are set to zero so one unknown character does not break the whole
+- Non-standard residues are set to zero so one unknown character does not break the whole calculation, and are counted in the quality check.
+- The sliding mean uses `zoo::rollmean` (vectorized) rather than a loop.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `proyecto_final.R` | The script, with the SIRT1 sequence as the worked example |
+
+## Tools
+
+R, `ggplot2` for the plot, `zoo` for the sliding window, base R for string handling.
+
+## Running it
+
+```r
+source("proyecto_final.R")
+# or, with your own sequence:
+analyze_protein(sequence = "MADEAALALQ...", window_size = 7)
+```
