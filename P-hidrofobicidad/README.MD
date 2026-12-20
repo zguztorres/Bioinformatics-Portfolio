@@ -1,18 +1,40 @@
-# SynBioScan: Automated Thermodynamic Profiling and Target Prediction
+# Hydropathy Profile of the SIRT1 Protein
 
-**SynBioScan** is an automated pipeline built in R, designed for structural bioinformatics and synthetic biology applications. This tool processes raw protein sequences, calculates their thermodynamic stability based on the Kyte-Doolittle hydrophobicity scale, and automatically predicts optimal coordinates for genetic editing (such as tag insertion or mutational scanning).
+A small R tool that computes and plots the Kyte-Doolittle hydropathy profile of a protein
+sequence, and reports which windows are the most hydrophilic. Run on the human SIRT1 sequence
+(747 residues).
 
-Originally developed and validated using the **SIRT1 enzyme** as a model, this tool evolves protein analysis from purely visual 3D inspection to a robust, data-driven decision-making process.
+## What it does
 
-## Key Features:
+Hydropathy profiling is a standard first look at a protein sequence: averaging a residue
+hydropathy scale over a sliding window smooths out single-residue noise and shows which stretches
+are hydrophobic and which are hydrophilic. Hydrophilic stretches tend to sit on the surface of a
+folded protein, which is the usual starting point when choosing where to place a tag or where a
+loop may be.
 
-* **Automated Quality Control (QC):** Sanitizes input sequences and quantifies biological noise (e.g., unknown residues 'X') prior to computation, preventing execution errors.
-* **Parametric Sliding Window:** Implements a customizable moving average filter to smooth local fluctuations and reveal large-scale folding trends (hydrophobic core vs. hydrophilic surface loops).
-* **Predictive Target Finder:** Algorithmic ranking of the resulting data matrix to extract and report the exact coordinates of the most hydrophilic domains, identifying the safest zones for synthetic interventions.
-* **Gradient Visualization:** Generates a continuous 2D profile using `ggplot2` (blue-to-red gradient), providing an immediate visual audit of the molecule's thermodynamic topology.
+The script takes a sequence as a string and returns three things:
 
-## Tools Used:
+1. **A quality check.** It strips whitespace, upper-cases the sequence, and reports what percentage
+   of characters are not one of the 20 standard amino acids, so an unusable input is visible before
+   anything is computed rather than failing silently.
+2. **A table of windows,** each with its start and end coordinate and its mean Kyte-Doolittle
+   index, sorted so the most hydrophilic windows can be read off the top. The script prints the
+   three most hydrophilic windows.
+3. **A plot** of the profile along the sequence, coloured on a continuous blue-to-red scale with a
+   dashed line at zero.
 
-* **Language:** R
-* **Libraries:** `ggplot2` (Advanced data visualization), `zoo` (Vectorized sliding window calculations)
-* **Core Logic:** Base R functions (`gsub`, `strsplit`, `for` loops, *Data Frames*) for efficient string processing with minimal dependencies.
+The window size is a parameter (default 7), so the same sequence can be looked at with a shorter
+window for local detail or a longer one for broader trends.
+
+## What it does not do
+
+This is a sequence-level calculation, not a structural prediction. It does not predict
+thermodynamic stability, transmembrane topology, or 3D structure, and the hydrophilic windows it
+reports are a starting point for inspection rather than validated sites. For those, the profile
+would need to be checked against a structure or a dedicated predictor.
+
+## How it works
+
+- Hydropathy values come from the Kyte-Doolittle scale, held as a named vector so another scale
+  can be passed in instead.
+- Non-standard residues are set to zero so one unknown character does not break the whole
